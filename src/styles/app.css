@@ -1,0 +1,37 @@
+* { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #ffffff;
+      color: #18181b;
+      margin: 0;
+    }
+    .checker-bg {
+      background-image:
+        linear-gradient(45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(-45deg, #e5e7eb 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e5e7eb 75%),
+        linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 0 6px, 6px -6px, -6px 0px;
+    }
+    .concentric {
+      background:
+        radial-gradient(circle at 75% 50%, transparent 90px, rgba(255,255,255,0.06) 91px, rgba(255,255,255,0.06) 92px, transparent 93px),
+        radial-gradient(circle at 75% 50%, transparent 150px, rgba(255,255,255,0.05) 151px, rgba(255,255,255,0.05) 152px, transparent 153px),
+        radial-gradient(circle at 75% 50%, transparent 210px, rgba(255,255,255,0.04) 211px, rgba(255,255,255,0.04) 212px, transparent 213px),
+        #15151a;
+    }
+    @keyframes popIn {
+      from { transform: scale(0.97) translateY(6px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0.5; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .anim-pop { animation: popIn 0.18s ease-out; }
+    .anim-slide-right { animation: slideInRight 0.22s ease-out; }
+    .font-geist { font-family: 'Inter', -apple-system, sans-serif; }
+    .font-figtree { font-family: 'Figtree', sans-serif; }
+    .font-dmsans { font-family: 'DM Sans', sans-serif; }
+    .font-urbanist { font-family: 'Urbanist', sans-serif; }
