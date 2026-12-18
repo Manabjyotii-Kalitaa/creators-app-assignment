@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { state } from './state/store.js';
-import { renderLanding, renderAuthModal } from './modules/auth.js';
+import { renderLanding } from './modules/auth.js';
 import { renderWebsitePage } from './modules/website.js';
 import { renderAppShell } from './modules/bookings.js';
 import { renderOverlays, renderNotif, renderToast } from './modules/overlays.js';
@@ -10,7 +10,7 @@ export function renderApp() {
   if (!root) return;
 
   if (state.screen === 'landing') {
-    root.innerHTML = renderLanding() + (state.authOpen ? renderAuthModal() : '');
+    root.innerHTML = renderLanding();
   } else if (state.screen === 'website') {
     root.innerHTML = renderWebsitePage();
   } else {
