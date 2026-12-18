@@ -35,6 +35,7 @@ import {
   submitLogin,
   submitSignup,
   handleOtpInput,
+  handleOtpKeydown,
   submitOtp,
   updateProfileFields,
   openCropPage,
@@ -81,6 +82,7 @@ import {
 
 import App, { renderApp } from './App.jsx';
 
+// Explicitly bind every handler on window (prevents Vite/Rollup tree-shaking of namespace spreads)
 window.state = state;
 window.TIME_OPTIONS = TIME_OPTIONS;
 window.COLORS = COLORS;
@@ -110,6 +112,7 @@ window.handlePasswordInput = handlePasswordInput;
 window.submitLogin = submitLogin;
 window.submitSignup = submitSignup;
 window.handleOtpInput = handleOtpInput;
+window.handleOtpKeydown = handleOtpKeydown;
 window.submitOtp = submitOtp;
 window.updateProfileFields = updateProfileFields;
 window.openCropPage = openCropPage;

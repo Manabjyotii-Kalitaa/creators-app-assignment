@@ -90,16 +90,77 @@ function submitSignup() {
   window.render();
 }
 
+function syncOtpUi() {
+  const complete = state.otpDigits.every(Boolean);
+  const btn = document.getElementById('btn-otp-verify');
+  if (btn) {
+    btn.disabled = !complete;
+    btn.className = `mt-5 w-full py-2.5 rounded-lg text-sm font-medium transition ${complete ? 'bg-[#18181b] hover:bg-zinc-800 text-white' : 'bg-zinc-200 text-zinc-400 cursor-not-allowed'}`;
+  }
+  const errEl = document.getElementById('otp-error');
+  if (errEl) {
+    if (state.authError) {
+      errEl.textContent = state.authError;
+      errEl.classList.remove('hidden');
+    } else {
+      errEl.classList.add('hidden');
+    }
+  }
+  for (let i = 0; i < 6; i++) {
+    const el = document.getElementById(`otp-${i}`);
+    if (el) {
+      el.className = `w-full h-12 text-center text-lg font-semibold rounded-lg border ${state.authError ? 'border-red-500 text-red-600' : 'border-zinc-200 focus:border-zinc-900'} outline-none`;
+    }
+  }
+}
+
 function handleOtpInput(idx, val) {
-  const clean = val.replace(/\D/g, '').slice(-1);
-  state.otpDigits[idx] = clean;
+  const digits = val.replace(/\D/g, '');
   state.authError = '';
-  window.render();
+
+  if (digits.length > 1) {
+    // Handle paste or typing over an existing digit
+    const start = idx;
+    const chars = digits.slice(0, 6 - start).split('');
+    chars.forEach((ch, offset) => {
+      state.otpDigits[start + offset] = ch;
+      const box = document.getElementById(`otp-${start + offset}`);
+      if (box) box.value = ch;
+    });
+    const nextIdx = Math.min(start + chars.length, 5);
+    syncOtpUi();
+    const next = document.getElementById(`otp-${nextIdx}`);
+    if (next) {
+      next.focus();
+      next.select();
+    }
+    return;
+  }
+
+  const clean = digits;
+  state.otpDigits[idx] = clean;
+  const cur = document.getElementById(`otp-${idx}`);
+  if (cur) cur.value = clean;
+  syncOtpUi();
+
   if (clean && idx < 5) {
-    setTimeout(() => {
-      const next = document.getElementById(`otp-${idx + 1}`);
-      if (next) next.focus();
-    }, 10);
+    const next = document.getElementById(`otp-${idx + 1}`);
+    if (next) {
+      next.focus();
+      next.select();
+    }
+  }
+}
+
+function handleOtpKeydown(idx, e) {
+  if (e.key === 'Backspace' && !state.otpDigits[idx] && idx > 0) {
+    const prev = document.getElementById(`otp-${idx - 1}`);
+    if (prev) {
+      prev.focus();
+      prev.select();
+    }
+  } else if (e.key === 'Enter') {
+    submitOtp();
   }
 }
 
@@ -108,7 +169,12 @@ function submitOtp() {
   if (code.length < 6) return;
   if (code === '000000' || code === '123456') {
     state.authError = "That code didn't match. Try again.";
-    window.render();
+    syncOtpUi();
+    const first = document.getElementById('otp-0');
+    if (first) {
+      first.focus();
+      first.select();
+    }
     return;
   }
   stopOtpTimer();
@@ -363,19 +429,21 @@ function renderAuthModal() {
       <p class="text-sm text-zinc-500 mt-1 mb-5">We sent a 6-digit code to ${esc(displayPhone)}.</p>
       <div class="grid grid-cols-6 gap-2">
         ${state.otpDigits.map((d, i) => `
-          <input id="otp-${i}" type="text" inputmode="numeric" maxlength="1" value="${esc(d)}"
+          <input id="otp-${i}" type="text" inputmode="numeric" value="${esc(d)}"
+            onfocus="this.select()"
             oninput="handleOtpInput(${i}, this.value)"
+            onkeydown="handleOtpKeydown(${i}, event)"
             class="w-full h-12 text-center text-lg font-semibold rounded-lg border ${err ? 'border-red-500 text-red-600' : 'border-zinc-200 focus:border-zinc-900'} outline-none" />
         `).join('')}
       </div>
-      ${err ? `<p class="mt-2 text-xs text-red-600 flex items-center gap-1"><i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>${esc(err)}</p>` : ''}
+      <p id="otp-error" class="mt-2 text-xs text-red-600 ${err ? '' : 'hidden'}">${esc(err)}</p>
       <p class="mt-3 text-xs text-zinc-500">
         Didn't get a code?
         <button type="button" id="otp-timer-btn" onclick="if(state.otpTimer===0) startOtpTimer();" class="font-medium text-zinc-800 hover:underline">
           ${state.otpTimer > 0 ? `Resend in 00:${String(state.otpTimer).padStart(2, '0')}` : 'Resend code'}
         </button>
       </p>
-      <button type="button" ${complete ? '' : 'disabled'} onclick="submitOtp()"
+      <button type="button" id="btn-otp-verify" ${complete ? '' : 'disabled'} onclick="submitOtp()"
         class="mt-5 w-full py-2.5 rounded-lg text-sm font-medium transition ${complete ? 'bg-[#18181b] hover:bg-zinc-800 text-white' : 'bg-zinc-200 text-zinc-400 cursor-not-allowed'}">
         Verify
       </button>
@@ -513,6 +581,7 @@ export {
   submitLogin,
   submitSignup,
   handleOtpInput,
+  handleOtpKeydown,
   submitOtp,
   updateProfileFields,
   openCropPage,
